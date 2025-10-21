@@ -1,7 +1,7 @@
 // src/app/admin/add-question/page.tsx
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type FormState = {
   year: string;
@@ -37,6 +37,12 @@ const initialForm: FormState = {
   difficulty: "",
 };
 
+const LABEL_CLASS = "block text-sm font-medium text-slate-700";
+const INPUT_CLASS =
+  "mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200";
+const SECTION_CLASS =
+  "rounded-xl border border-slate-200 bg-white/70 p-6 shadow-sm backdrop-blur-sm";
+
 function slugify(s: string) {
   return s
     .toLowerCase()
@@ -63,6 +69,14 @@ export default function AddQuestionPage() {
         return next;
       });
     };
+
+  useEffect(() => {
+    if (!autoSlug) return;
+    setForm((prev) => ({
+      ...prev,
+      examSlug: slugify(prev.examName),
+    }));
+  }, [autoSlug]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -116,134 +130,281 @@ export default function AddQuestionPage() {
   }
 
   return (
-    <div className="max-w-xl mx-auto mt-10 p-4">
-      <h1 className="text-2xl font-bold mb-4">Add Question</h1>
-      <form onSubmit={handleSubmit} className="space-y-3">
-        <input
-          name="year"
-          type="number"
-          placeholder="Year"
-          className="border p-2 w-full"
-          value={form.year}
-          onChange={update("year")}
-          required
-        />
-
-        <div className="flex items-center gap-2">
-          <input
-            name="examName"
-            placeholder="Exam Name (e.g., MCS 2025)"
-            className="border p-2 w-full"
-            value={form.examName}
-            onChange={update("examName")}
-            required
-          />
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={autoSlug}
-              onChange={() => setAutoSlug(v => !v)}
-            />
-            Auto-slug
-          </label>
+    <div className="mx-auto mt-8 max-w-4xl px-4 pb-16">
+      <header className="mb-10 flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
+            Add a New Question
+          </h1>
+          <p className="mt-2 max-w-xl text-sm text-slate-500">
+            Provide the exam details and question content below. Fields marked with
+            <span className="font-semibold text-rose-500"> *</span> are required.
+          </p>
         </div>
-
-        <input
-          name="examSlug"
-          placeholder="Exam Slug (e.g., mcs-2025)"
-          className="border p-2 w-full"
-          value={form.examSlug}
-          onChange={update("examSlug")}
-          required
-        />
-
-        <textarea
-          name="text"
-          placeholder="Question Text"
-          className="border p-2 w-full min-h-[120px]"
-          value={form.text}
-          onChange={update("text")}
-          required
-        />
-
-        <input name="optionA" placeholder="Option A" className="border p-2 w-full"
-          value={form.optionA} onChange={update("optionA")} required />
-        <input name="optionB" placeholder="Option B" className="border p-2 w-full"
-          value={form.optionB} onChange={update("optionB")} required />
-        <input name="optionC" placeholder="Option C" className="border p-2 w-full"
-          value={form.optionC} onChange={update("optionC")} required />
-        <input name="optionD" placeholder="Option D" className="border p-2 w-full"
-          value={form.optionD} onChange={update("optionD")} required />
-
-        <select
-          name="correctAnswer"
-          className="border p-2 w-full"
-          value={form.correctAnswer}
-          onChange={update("correctAnswer")}
-        >
-          <option value="A">Correct: A</option>
-          <option value="B">Correct: B</option>
-          <option value="C">Correct: C</option>
-          <option value="D">Correct: D</option>
-        </select>
-
-        {/* New fields */}
-        <input
-          name="subject"
-          placeholder="Subject (e.g., Math)"
-          className="border p-2 w-full"
-          value={form.subject ?? ""}
-          onChange={update("subject")}
-        />
-
-        <input
-          name="type"
-          placeholder="Question Type (e.g., MCQ)"
-          className="border p-2 w-full"
-          value={form.type ?? ""}
-          onChange={update("type")}
-        />
-
-        <input
-          name="tags"
-          placeholder="Tags (comma separated)"
-          className="border p-2 w-full"
-          value={form.tags ?? ""}
-          onChange={update("tags")}
-        />
-
-        <input
-          name="difficulty"
-          type="number"
-          placeholder="Difficulty (1-5)"
-          min="1" max="5"
-          className="border p-2 w-full"
-          value={form.difficulty ?? ""}
-          onChange={update("difficulty")}
-        />
-
-        <textarea
-          name="explanation"
-          placeholder="Explanation of the correct answer"
-          className="border p-2 w-full min-h-[80px]"
-          value={form.explanation ?? ""}
-          onChange={update("explanation")}
-        />
-
-        <button
-          className="bg-blue-600 text-white p-2 w-full rounded disabled:opacity-60"
-          disabled={submitting}
-          type="submit"
-        >
-          {submitting ? "Submitting…" : "Submit Question"}
-        </button>
-      </form>
+        <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-4 py-2 text-xs font-medium text-blue-700">
+          <span className="inline-flex h-2 w-2 rounded-full bg-blue-500" aria-hidden />
+          Draft in progress
+        </div>
+      </header>
 
       {message && (
-        <div className={`mt-4 ${message.ok ? "text-green-600" : "text-red-600"}`}>
-          {message.text}
+        <div
+          className={`mb-10 flex items-start gap-3 rounded-lg border-l-4 px-4 py-3 text-sm shadow-sm ${
+            message.ok
+              ? "border-emerald-400 bg-emerald-50 text-emerald-700"
+              : "border-rose-400 bg-rose-50 text-rose-700"
+          }`}
+        >
+          <span className="mt-0.5 text-lg" aria-hidden>
+            {message.ok ? "✅" : "⚠️"}
+          </span>
+          <p>{message.text}</p>
         </div>
       )}
+
+      <form onSubmit={handleSubmit} className="space-y-10">
+        <section className={SECTION_CLASS}>
+          <div className="flex flex-col gap-2 border-b border-slate-200 pb-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-lg font-semibold text-slate-900">Exam information</h2>
+              <p className="text-sm text-slate-500">Capture the core metadata that identifies the exam session.</p>
+            </div>
+            <label htmlFor="autoSlug" className="flex items-center gap-3 text-sm font-medium text-slate-600">
+              <input
+                id="autoSlug"
+                type="checkbox"
+                className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                checked={autoSlug}
+                onChange={() => setAutoSlug((prev) => !prev)}
+              />
+              Sync slug with exam name
+            </label>
+          </div>
+
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <div>
+              <label htmlFor="year" className={LABEL_CLASS}>
+                Exam year<span className="text-rose-500"> *</span>
+              </label>
+              <input
+                id="year"
+                name="year"
+                type="number"
+                placeholder="e.g. 2025"
+                className={INPUT_CLASS}
+                value={form.year}
+                onChange={update("year")}
+                required
+              />
+            </div>
+
+            <div>
+              <label htmlFor="examName" className={LABEL_CLASS}>
+                Exam name<span className="text-rose-500"> *</span>
+              </label>
+              <input
+                id="examName"
+                name="examName"
+                placeholder="MCS 2025"
+                className={INPUT_CLASS}
+                value={form.examName}
+                onChange={update("examName")}
+                required
+              />
+            </div>
+
+            <div>
+              <label htmlFor="examSlug" className={LABEL_CLASS}>
+                Exam slug<span className="text-rose-500"> *</span>
+              </label>
+              <input
+                id="examSlug"
+                name="examSlug"
+                placeholder="mcs-2025"
+                className={INPUT_CLASS}
+                value={form.examSlug}
+                onChange={update("examSlug")}
+                required
+                aria-describedby="examSlug-help"
+              />
+              <p id="examSlug-help" className="mt-1 text-xs text-slate-500">
+                Used in URLs and API lookups. Keep it unique and lowercase.
+              </p>
+            </div>
+
+            <div>
+              <label htmlFor="subject" className={LABEL_CLASS}>
+                Subject
+              </label>
+              <input
+                id="subject"
+                name="subject"
+                placeholder="e.g. Mathematics"
+                className={INPUT_CLASS}
+                value={form.subject ?? ""}
+                onChange={update("subject")}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="type" className={LABEL_CLASS}>
+                Question type
+              </label>
+              <input
+                id="type"
+                name="type"
+                placeholder="Multiple choice"
+                className={INPUT_CLASS}
+                value={form.type ?? ""}
+                onChange={update("type")}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="difficulty" className={LABEL_CLASS}>
+                Difficulty (1-5)
+              </label>
+              <input
+                id="difficulty"
+                name="difficulty"
+                type="number"
+                min="1"
+                max="5"
+                placeholder="3"
+                className={INPUT_CLASS}
+                value={form.difficulty ?? ""}
+                onChange={update("difficulty")}
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <label htmlFor="tags" className={LABEL_CLASS}>
+                Tags
+              </label>
+              <input
+                id="tags"
+                name="tags"
+                placeholder="algebra, functions, calculus"
+                className={INPUT_CLASS}
+                value={form.tags ?? ""}
+                onChange={update("tags")}
+                aria-describedby="tags-help"
+              />
+              <p id="tags-help" className="mt-1 text-xs text-slate-500">
+                Separate each tag with a comma to improve filtering and search.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className={SECTION_CLASS}>
+          <div className="border-b border-slate-200 pb-4">
+            <h2 className="text-lg font-semibold text-slate-900">Question content</h2>
+            <p className="mt-1 text-sm text-slate-500">Write the prompt and supply each answer choice.</p>
+          </div>
+
+          <div className="mt-6 space-y-6">
+            <div>
+              <label htmlFor="text" className={LABEL_CLASS}>
+                Question text<span className="text-rose-500"> *</span>
+              </label>
+              <textarea
+                id="text"
+                name="text"
+                placeholder="Enter the question exactly as it should appear to candidates."
+                className={`${INPUT_CLASS} min-h-[140px] resize-y whitespace-pre-wrap`}
+                value={form.text}
+                onChange={update("text")}
+                required
+              />
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-2">
+              {([
+                ["optionA", "Option A"],
+                ["optionB", "Option B"],
+                ["optionC", "Option C"],
+                ["optionD", "Option D"],
+              ] as const).map(([key, label]) => (
+                <div key={key}>
+                  <label htmlFor={key} className={LABEL_CLASS}>
+                    {label}<span className="text-rose-500"> *</span>
+                  </label>
+                  <input
+                    id={key}
+                    name={key}
+                    placeholder={`${label} text`}
+                    className={INPUT_CLASS}
+                    value={form[key]}
+                    onChange={update(key)}
+                    required
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-2">
+              <div>
+                <label htmlFor="correctAnswer" className={LABEL_CLASS}>
+                  Correct answer<span className="text-rose-500"> *</span>
+                </label>
+                <select
+                  id="correctAnswer"
+                  name="correctAnswer"
+                  className={`${INPUT_CLASS} cursor-pointer`}
+                  value={form.correctAnswer}
+                  onChange={update("correctAnswer")}
+                >
+                  <option value="A">Option A</option>
+                  <option value="B">Option B</option>
+                  <option value="C">Option C</option>
+                  <option value="D">Option D</option>
+                </select>
+              </div>
+
+              <div className="md:col-span-2">
+                <label htmlFor="explanation" className={LABEL_CLASS}>
+                  Explanation
+                </label>
+                <textarea
+                  id="explanation"
+                  name="explanation"
+                  placeholder="Provide a short rationale to support the correct answer."
+                  className={`${INPUT_CLASS} min-h-[110px] resize-y`}
+                  value={form.explanation ?? ""}
+                  onChange={update("explanation")}
+                  aria-describedby="explanation-help"
+                />
+                <p id="explanation-help" className="mt-1 text-xs text-slate-500">
+                  Share why the selected option is correct to help learners review mistakes.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-end">
+          <button
+            type="button"
+            onClick={() => {
+              setForm(initialForm);
+              setAutoSlug(true);
+              setMessage(null);
+            }}
+            className="inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-600 shadow-sm transition hover:border-slate-400 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-200"
+            disabled={submitting}
+          >
+            Clear form
+          </button>
+          <button
+            className="inline-flex items-center justify-center rounded-md bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-70"
+            disabled={submitting}
+            type="submit"
+          >
+            {submitting ? "Submitting…" : "Publish question"}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }
