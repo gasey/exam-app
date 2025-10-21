@@ -1,0 +1,35 @@
+/* src/styles/globals.css */
+:root {
+  --font-geist-sans: "Geist Sans", system-ui, -apple-system, BlinkMacSystemFont,
+                      "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-geist-sans);
+  /* background image globally */
+  background: url("/images/background.jpg") center/cover no-repeat fixed;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
+/* Additional nav styling */
+header nav {
+  display: flex;
+  gap: 1.5rem;
+  padding: 1rem;
+}
+
+.header-container {
+  border-bottom: 1px solid #ccc;
+}

@@ -1,0 +1,47 @@
+// prisma/schema.prisma
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Year {
+  id     Int     @id @default(autoincrement())
+  year   Int     @unique
+  exams  Exam[]
+}
+
+model Exam {
+  id        Int        @id @default(autoincrement())
+  slug      String     @unique
+  name      String
+  yearId    Int
+  year      Year       @relation(fields: [yearId], references: [id])
+  questions Question[]
+}
+
+model Question {
+  id             Int       @id @default(autoincrement())
+  text           String
+  optionA        String
+  optionB        String
+  optionC        String
+  optionD        String
+  correctAnswer  String     // "A" | "B" | "C" | "D"
+  
+  explanation    String?    // optional explanation text
+  type           String?    // e.g. "MCQ", "True/False"
+  subject        String?    // e.g. "Math", "History"
+  tags           String[]   @default([]) // e.g. ["algebra","optics"]
+  difficulty     Int?       // e.g. 1-5
+
+  examId         Int
+  exam           Exam      @relation(fields: [examId], references: [id])
+  createdAt      DateTime  @default(now())
+
+  @@index([examId])
+  @@unique([examId, text])
+}

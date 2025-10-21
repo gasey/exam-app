@@ -1,0 +1,17 @@
+[
+  {
+    "question": "Capital of Mizoram?",
+    "options": ["Aizawl", "Lunglei", "Champhai", "Serchhip"],
+    "answer": "Aizawl"
+  },
+  {
+    "question": "Who is known as the father of the Indian Constitution?",
+    "options": [
+      "Mahatma Gandhi",
+      "Jawaharlal Nehru",
+      "B. R. Ambedkar",
+      "Sardar Patel"
+    ],
+    "answer": "B. R. Ambedkar"
+  }
+]
